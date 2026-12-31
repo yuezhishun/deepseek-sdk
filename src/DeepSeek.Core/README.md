@@ -2,19 +2,23 @@
 
 Typed .NET SDK for DeepSeek APIs, built on `System.ClientModel`.
 
+This package uses MIT + NO CLAUDE (MITNC-1.0). See the included `LICENSE` file for the terms and exclusions.
+
 ## Install
 
 ```bash
-dotnet add package DeepSeek.Core --version 2.0.0
+dotnet add package DeepSeek.Core --version 2.0.1
 ```
 
-`DeepSeek.Core 2.0.0` targets `netstandard2.0` and supports .NET 8. It depends on `System.ClientModel 1.14.0`, `System.Text.Json 10.0.16` and `Microsoft.Bcl.AsyncInterfaces 10.0.16`. Microsoft AI and AGUI packages are optional.
+`DeepSeek.Core 2.0.1` targets `netstandard2.0` and supports .NET 8. It depends on `System.ClientModel 1.14.0`, `System.Text.Json 10.0.16` and `Microsoft.Bcl.AsyncInterfaces 10.0.16`. Microsoft AI and AGUI packages are optional.
 
 Model identifiers are supplied by the caller as strings. `DeepSeek.Core` does not publish a fixed model enum or constants, so model name changes do not require a Core package upgrade.
 
 ## Changelog
 
-### 2.0.0
+### 2.0.1
+
+Version 2.0.1 adopts MITNC-1.0 and retains the typed image search API introduced in 2.0.0.
 
 Use `SearchImages` or `SearchImagesAsync` for [image search](https://api-docs.deepseek.com/zh-cn/api/search/). Existing text searches still use `Search` or `SearchAsync`.
 

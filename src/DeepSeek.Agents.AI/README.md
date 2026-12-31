@@ -2,13 +2,15 @@
 
 Adapter package for using the DeepSeek typed client with `Microsoft.Extensions.AI` and `Microsoft.Agents.AI`.
 
+This package uses MIT + NO CLAUDE (MITNC-1.0). See the included `LICENSE` file for the terms and exclusions.
+
 ## Install
 
 ```bash
-dotnet add package DeepSeek.Agents.AI --version 2.0.0
+dotnet add package DeepSeek.Agents.AI --version 2.0.1
 ```
 
-This package requires .NET 10 or later and depends on `DeepSeek.Core 2.0.0`.
+This package requires .NET 10 or later and depends on `DeepSeek.Core 2.0.1`.
 
 Model identifiers are supplied by the caller as strings. Neither this adapter nor `DeepSeek.Core` publishes a fixed model enum or constants, so model name changes do not require a package upgrade.
 
@@ -16,7 +18,7 @@ Model identifiers are supplied by the caller as strings. Neither this adapter no
 
 ## Compatibility
 
-Before upgrading to 2.0.0, retarget your application to `net10.0` or later. Applications that stay on .NET 8 can continue using the 1.1.0 adapter or use `DeepSeek.Core` directly.
+Before upgrading from 1.x, retarget your application to `net10.0` or later. Applications that stay on .NET 8 can continue using the 1.1.0 adapter or use `DeepSeek.Core` directly.
 
 The adapter is built and tested against:
 
@@ -96,10 +98,11 @@ Streamed text remains provisional until the terminal update. On `is_refusal`, di
 
 ## Changelog
 
-### 2.0.0
+### 2.0.1
 
-- Raised the minimum target to .NET 10 for Microsoft Agent Framework 1.29.0 and Microsoft.Extensions.AI 11.0.1.
-- Updated the Core dependency to 2.0.0, which includes standalone typed image search.
+- Adopted MITNC-1.0 and updated the Core dependency to 2.0.1.
+- Call `DeepSeekClient.SearchImages` or `SearchImagesAsync` in Core for typed text-to-image and image-to-image search. Supply a query, an image URL or image bytes.
+- Agents continues to require .NET 10 or later for Microsoft Agent Framework 1.29.0 and Microsoft.Extensions.AI 11.0.1.
 
 ### 1.1.0
 

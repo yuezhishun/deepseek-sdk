@@ -1,6 +1,8 @@
 # deepseek-sdk
 
-当前 SDK 版本为 **2.0.0**。Microsoft Agent Framework 主包使用 **1.29.0**。
+当前 SDK 版本为 **2.0.1**。Microsoft Agent Framework 主包使用 **1.29.0**。
+
+当前源码采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。第 2 条列出了被排除的主体，其他获许可者可按条款商用。已发布的 [v2.0.0](https://github.com/yuezhishun/deepseek-sdk/blob/v2.0.0/LICENSE) 仍采用 MIT 许可。
 
 `deepseek-sdk` 是一个适用于 DeepSeek 的 .NET SDK，包含两个主要库：
 
@@ -14,10 +16,11 @@
 
 ## 变更日志
 
-### 2.0.0
+### 2.0.1
 
-- Core 新增强类型以文搜图和以图搜图，保留原有文本搜索接口与 .NET 8 支持。
-- **破坏性变更**。Agents 最低要求 .NET 10，升级前请将应用目标框架改为 `net10.0` 或更高版本。适配层采用 Microsoft Agent Framework 1.29.0 和 Microsoft.Extensions.AI 11.0.1。
+- 两个包改用 [MITNC-1.0 许可](LICENSE)，公开 API 与 2.0.0 一致。
+- Core 提供强类型 `SearchImages` 和 `SearchImagesAsync`，支持以文搜图和以图搜图。可传入图片 URL 或原始字节，指定裁剪区域并按顺序读取图文分段。原有文本搜索接口和 .NET 8 支持保持不变。
+- **从 1.x 升级**时，使用 Agents 的应用需要先升级到 .NET 10 或更高版本。适配层采用 Microsoft Agent Framework 1.29.0 和 Microsoft.Extensions.AI 11.0.1。
 
 ### 1.1.0
 
@@ -70,8 +73,8 @@
 ## 安装
 
 ```bash
-dotnet add package DeepSeek.Core --version 2.0.0
-dotnet add package DeepSeek.Agents.AI --version 2.0.0
+dotnet add package DeepSeek.Core --version 2.0.1
+dotnet add package DeepSeek.Agents.AI --version 2.0.1
 ```
 
 核心 NuGet 包名为 `DeepSeek.Core`，公共命名空间仍保持为 `DeepSeek` 与 `DeepSeek.*`。
@@ -117,7 +120,7 @@ var similar = await client.SearchImagesAsync(new ImageSearchRequest
 
 ### .NET 11 与验收命令
 
-Core 的目标框架保持为 `netstandard2.0`，Agents 从 2.0.0 起使用 `net10.0`。仍在使用 .NET 8 的项目可以直接使用 Core 2.0.0，或继续使用 Agents 1.1.0。
+Core 的目标框架保持为 `netstandard2.0`，Agents 从 2.0.0 起使用 `net10.0`。仍在使用 .NET 8 的项目可以直接使用 Core 2.0.1，或继续使用 Agents 1.1.0。
 
 Core 单元测试默认使用 .NET 8，Agents 单元测试和集成测试默认使用 .NET 10。CI 安装正式版 SDK `11.0.100`，在默认测试之外增加完整的 .NET 11 测试与 TRX 输出；兼容性测试使用独立输出目录。安装 [.NET 11 正式版 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0) 后，可通过现有可选属性运行同一组测试：
 
