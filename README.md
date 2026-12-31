@@ -1,8 +1,8 @@
 # deepseek-sdk
 
-The SDK version is **1.1.0**. The Microsoft AI adapter uses Microsoft Agent Framework **1.28.0**. [Simplified Chinese README](README_CN.md)
+The SDK version is **2.0.0**. The Microsoft AI adapter uses Microsoft Agent Framework **1.29.0**. [Simplified Chinese README](README_CN.md)
 
-Release 1.0.8 passed all 387 tests on the .NET 11 GA SDK (11.0.100) and runtime (11.0.0). Both libraries target `netstandard2.0`.
+`DeepSeek.Core` still targets `netstandard2.0` and supports .NET 8. Starting with 2.0.0, `DeepSeek.Agents.AI` requires .NET 10 or later. Retarget applications using the adapter before upgrading.
 
 `deepseek-sdk` is a .NET SDK for DeepSeek with two primary libraries:
 
@@ -25,6 +25,7 @@ Release 1.0.8 passed all 387 tests on the .NET 11 GA SDK (11.0.100) and runtime 
 | FIM completion (Beta) | `GetCompletionsClient(model)` | 1.0.8 |
 | Models and Balance | `GetModelsClient()` and `GetBalanceClient()` | 1.0.8 |
 | Search and Fetch | `Search[Async]` and `Fetch[Async]` | 1.0.8 |
+| [Text-to-image and image-to-image search](src/DeepSeek.Core/README.md#200) | `SearchImages[Async]` | 2.0.0 |
 | File upload, list, retrieve, and delete | `GetFilesClient()` and `GetAnthropicFilesClient()` | 1.0.8 |
 | Parsed file uploads and references across chat protocols | Files upload purposes and protocol-specific document content | 1.1.0 |
 | Web, deep, and image search, URL reading, safety, and titles | Chat, Responses, and Messages request options | 1.1.0 |
@@ -35,7 +36,7 @@ Use `deepseek-flash` for the new conversation extensions and file inputs. Standa
 
 ### Use the conversation extensions
 
-Install DeepSeek.Agents.AI 1.1.0 to run this example. The three native clients expose the same opt-in features through their typed requests. [Core API examples](src/DeepSeek.Core/README.md#110) · [Microsoft AI options and multi-turn example](src/DeepSeek.Agents.AI/README.md#application-extensions)
+Install DeepSeek.Agents.AI 2.0.0 to run this example. The three native clients expose the same opt-in features through their typed requests. [Core API examples](src/DeepSeek.Core/README.md#110) · [Microsoft AI options and multi-turn example](src/DeepSeek.Agents.AI/README.md#application-extensions)
 
 ```csharp
 using DeepSeek;
@@ -56,6 +57,11 @@ Console.WriteLine(answer.Text);
 ```
 
 ## Changelog
+
+### 2.0.0
+
+- Added typed image search to Core. Existing `Search` and `SearchAsync` calls are unchanged.
+- **Breaking change** for Agents users. The adapter now targets `net10.0` and uses Microsoft Agent Framework 1.29.0 and Microsoft.Extensions.AI 11.0.1.
 
 ### 1.1.0
 
@@ -107,17 +113,17 @@ Console.WriteLine(answer.Text);
 ## Installation
 
 ```bash
-dotnet add package DeepSeek.Core --version 1.1.0
-dotnet add package DeepSeek.Agents.AI --version 1.1.0
+dotnet add package DeepSeek.Core --version 2.0.0
+dotnet add package DeepSeek.Agents.AI --version 2.0.0
 ```
 
 The core NuGet package is named `DeepSeek.Core`, while the public namespaces remain `DeepSeek` and `DeepSeek.*`.
 
 ### Microsoft AI compatibility
 
-`DeepSeek.Agents.AI` is built and tested against `Microsoft.Agents.AI 1.28.0` and `Microsoft.Extensions.AI 10.11.0`.
+`DeepSeek.Agents.AI` is built and tested against `Microsoft.Agents.AI 1.29.0` and `Microsoft.Extensions.AI 11.0.1`.
 
-The AGUI samples and AGUI integration tests use `Microsoft.Agents.AI.Hosting.AGUI.AspNetCore 1.28.0-preview.261106.1` and target .NET 10. The AGUI package is a preview dependency; the regular Chat and Responses adapters do not require it.
+The AGUI samples and AGUI integration tests use `Microsoft.Agents.AI.Hosting.AGUI.AspNetCore 1.29.0-preview.261207.1` and target .NET 10. The AGUI package is a preview dependency; the regular Chat and Responses adapters do not require it.
 
 ## Projects
 

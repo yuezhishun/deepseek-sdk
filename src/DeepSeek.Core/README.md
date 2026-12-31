@@ -5,16 +5,33 @@ Typed .NET SDK for DeepSeek APIs, built on `System.ClientModel`.
 ## Install
 
 ```bash
-dotnet add package DeepSeek.Core --version 1.1.0
+dotnet add package DeepSeek.Core --version 2.0.0
 ```
 
-`DeepSeek.Core 1.1.0` depends on `System.ClientModel 1.14.0` and does not require Microsoft AI or AGUI packages.
+`DeepSeek.Core 2.0.0` targets `netstandard2.0` and supports .NET 8. It depends on `System.ClientModel 1.14.0`, `System.Text.Json 10.0.16` and `Microsoft.Bcl.AsyncInterfaces 10.0.16`. Microsoft AI and AGUI packages are optional.
 
 Model identifiers are supplied by the caller as strings. `DeepSeek.Core` does not publish a fixed model enum or constants, so model name changes do not require a Core package upgrade.
 
 ## Changelog
 
-Release 1.0.8 passed 95 Core tests on .NET 11 GA (SDK 11.0.100 and runtime 11.0.0) on November 11, 2026. The package targets `netstandard2.0`.
+### 2.0.0
+
+Use `SearchImages` or `SearchImagesAsync` for [image search](https://api-docs.deepseek.com/zh-cn/api/search/). Existing text searches still use `Search` or `SearchAsync`.
+
+```csharp
+using DeepSeek;
+using DeepSeek.Search;
+
+var client = new DeepSeekClient("your-api-key");
+var images = await client.SearchImagesAsync(new ImageSearchRequest { Query = "giant panda" });
+var similar = await client.SearchImagesAsync(new ImageSearchRequest
+{
+    Image = new ImageSearchInput { Data = await File.ReadAllBytesAsync("panda.png") },
+    NeedContent = true,
+});
+```
+
+Set either `Image.Url` or `Image.Data` (up to 32 MiB). An image can include a normalized crop region and an optional query. Each result separates the source page (`Url`) from the matched image (`Image`). Temporary image and thumbnail links can be null. With `NeedContent`, `Content` contains ordered text and image parts.
 
 ### 1.1.0
 

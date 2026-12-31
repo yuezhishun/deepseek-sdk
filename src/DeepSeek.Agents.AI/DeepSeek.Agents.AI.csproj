@@ -7,16 +7,16 @@
     <Authors>Yue Zhishun</Authors>
     <Company>Yue Zhishun</Company>
     <Description>Agent Framework and Microsoft.Extensions.AI adapter for the DeepSeek typed client.</Description>
-    <PackageReleaseNotes>1.1.0 supports hosted search and URL reading, signed history replay, document inputs, safety and title metadata, and final usage.</PackageReleaseNotes>
+    <PackageReleaseNotes>2.0.0 requires .NET 10 or later and uses Microsoft Agent Framework 1.29.0, Microsoft.Extensions.AI 11.0.1 and DeepSeek.Core 2.0.0.</PackageReleaseNotes>
     <PackageProjectUrl>https://github.com/yuezhishun/deepseek-sdk</PackageProjectUrl>
     <RepositoryUrl>https://github.com/yuezhishun/deepseek-sdk</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>LLM,AI,DeepSeek,Microsoft.Extensions.AI,Microsoft.Agents.AI,.NET10</PackageTags>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
-    <FileVersion>1.1.0.0</FileVersion>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
     <PackageIcon>logo.png</PackageIcon>
-    <Version>1.1.0</Version>
+    <Version>2.0.0</Version>
     <PackageId>DeepSeek.Agents.AI</PackageId>
     <AssemblyName>DeepSeek.Agents.AI</AssemblyName>
     <RootNamespace>DeepSeek.Agents.AI</RootNamespace>
