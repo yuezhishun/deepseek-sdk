@@ -82,7 +82,7 @@ public partial class DeepSeekClient
         var uri = DeepSeekClientUtilities.CombinePath(Endpoint, "/v1/tools/search");
         using var message = DeepSeekProtocol.CreateRequest(Pipeline, uri, "POST", request,
             DeepSeekProtocol.GetBufferedRequestOptions(options, nameof(Search)));
-        return ReadSearchResult(DeepSeekProtocol.Send(Pipeline, message, uri));
+        return ReadSearchResult<SearchResult>(DeepSeekProtocol.Send(Pipeline, message, uri));
     }
 
     /// <summary>异步调用独立 Search API。</summary>
@@ -92,7 +92,27 @@ public partial class DeepSeekClient
         var uri = DeepSeekClientUtilities.CombinePath(Endpoint, "/v1/tools/search");
         using var message = DeepSeekProtocol.CreateRequest(Pipeline, uri, "POST", request,
             DeepSeekProtocol.GetBufferedRequestOptions(options, nameof(SearchAsync)));
-        return ReadSearchResult(await DeepSeekProtocol.SendAsync(Pipeline, message, uri).ConfigureAwait(false));
+        return ReadSearchResult<SearchResult>(await DeepSeekProtocol.SendAsync(Pipeline, message, uri).ConfigureAwait(false));
+    }
+
+    /// <summary>使用独立 Search API 以文搜图或以图搜图。</summary>
+    public ClientResult<IReadOnlyList<ImageSearchResult>> SearchImages(ImageSearchRequest request, RequestOptions? options = null)
+    {
+        ValidateImageSearch(request);
+        var uri = DeepSeekClientUtilities.CombinePath(Endpoint, "/v1/tools/search");
+        using var message = DeepSeekProtocol.CreateRequest(Pipeline, uri, "POST", request,
+            DeepSeekProtocol.GetBufferedRequestOptions(options, nameof(SearchImages)));
+        return ReadSearchResult<ImageSearchResult>(DeepSeekProtocol.Send(Pipeline, message, uri));
+    }
+
+    /// <summary>异步调用独立 Search API 以文搜图或以图搜图。</summary>
+    public async Task<ClientResult<IReadOnlyList<ImageSearchResult>>> SearchImagesAsync(ImageSearchRequest request, RequestOptions? options = null)
+    {
+        ValidateImageSearch(request);
+        var uri = DeepSeekClientUtilities.CombinePath(Endpoint, "/v1/tools/search");
+        using var message = DeepSeekProtocol.CreateRequest(Pipeline, uri, "POST", request,
+            DeepSeekProtocol.GetBufferedRequestOptions(options, nameof(SearchImagesAsync)));
+        return ReadSearchResult<ImageSearchResult>(await DeepSeekProtocol.SendAsync(Pipeline, message, uri).ConfigureAwait(false));
     }
 
     /// <summary>抓取 HTTP(S) 网页并返回 Markdown 正文。</summary>
@@ -126,7 +146,7 @@ public partial class DeepSeekClient
 
     public AnthropicClient GetAnthropicClient(string model) => new(Pipeline, model, Endpoint, _options);
 
-    private static ClientResult<IReadOnlyList<SearchResult>> ReadSearchResult(ClientResult result)
+    private static ClientResult<IReadOnlyList<T>> ReadSearchResult<T>(ClientResult result)
     {
         var response = result.GetRawResponse();
         using var document = JsonDocument.Parse(response.Content.ToString());
@@ -135,7 +155,7 @@ public partial class DeepSeekClient
             throw new JsonException("The search response must contain a results array.");
         }
 
-        IReadOnlyList<SearchResult> items = JsonSerializer.Deserialize<List<SearchResult>>(
+        IReadOnlyList<T> items = JsonSerializer.Deserialize<List<T>>(
             results.GetRawText(), DeepSeekJson.SerializerOptions) ?? [];
         return ClientResult.FromValue(items, response);
     }
@@ -143,19 +163,64 @@ public partial class DeepSeekClient
     private static void ValidateSearch(SearchRequest request)
     {
         ArgumentGuard.ThrowIfNull(request, nameof(request));
-        ValidateSearchText(request.Query, nameof(request.Query));
-        if (request.OriginalQuestion is not null)
+        ValidateSearchText(request.Query, nameof(request.Query), 128);
+        ValidateSearchOptions(request.OriginalQuestion, request.Count, 128);
+    }
+
+    private static void ValidateImageSearch(ImageSearchRequest request)
+    {
+        ArgumentGuard.ThrowIfNull(request, nameof(request));
+        const int maxTextLength = 10_000;
+        var image = request.Image;
+        var query = request.Query;
+        if (image is null || query is not null)
         {
-            ValidateSearchText(request.OriginalQuestion, nameof(request.OriginalQuestion));
+            ValidateSearchText(query ?? string.Empty, nameof(request.Query), maxTextLength);
         }
 
-        if (request.Count is < 1 or > 50)
+        ValidateSearchOptions(request.OriginalQuestion, request.Count, maxTextLength);
+        if (image is null)
         {
-            throw new ArgumentOutOfRangeException(nameof(request.Count), "Count must be between 1 and 50.");
+            return;
+        }
+
+        if ((image.Url is null) == (image.Data is null))
+        {
+            throw new ArgumentException("Specify exactly one image URL or byte array.", nameof(request.Image));
+        }
+
+        if (image.Url is { } url && !IsValidToolUrl(url))
+        {
+            throw new ArgumentException("An image URL must be an HTTP(S) URL without credentials and at most 8192 characters.", nameof(request.Image));
+        }
+
+        if (image.Data is { Length: 0 or > 32 * 1024 * 1024 })
+        {
+            throw new ArgumentException("Image data must contain between 1 byte and 32 MiB.", nameof(request.Image));
+        }
+
+        if (image.Region is { } region &&
+            !(region.XMin >= 0 && region.XMin < region.XMax && region.XMax <= 1 &&
+              region.YMin >= 0 && region.YMin < region.YMax && region.YMax <= 1))
+        {
+            throw new ArgumentException("Image region coordinates must be in [0, 1] with each maximum greater than its minimum.", nameof(request.Image));
         }
     }
 
-    private static void ValidateSearchText(string text, string name)
+    private static void ValidateSearchOptions(string? originalQuestion, int? count, int maxTextLength)
+    {
+        if (originalQuestion is not null)
+        {
+            ValidateSearchText(originalQuestion, nameof(SearchRequest.OriginalQuestion), maxTextLength);
+        }
+
+        if (count is < 1 or > 50)
+        {
+            throw new ArgumentOutOfRangeException(nameof(SearchRequest.Count), "Count must be between 1 and 50.");
+        }
+    }
+
+    private static void ValidateSearchText(string text, string name, int maxCharacters)
     {
         ArgumentGuard.ThrowIfNullOrWhiteSpace(text, name);
         var characters = 0;
@@ -169,20 +234,23 @@ public partial class DeepSeekClient
             characters++;
         }
 
-        if (characters > 128)
+        if (characters > maxCharacters)
         {
-            throw new ArgumentException("Search text must contain at most 128 Unicode characters.", name);
+            throw new ArgumentException($"Search text must contain at most {maxCharacters} Unicode characters.", name);
         }
     }
 
     private static void ValidateFetchUrl(string url)
     {
         ArgumentGuard.ThrowIfNullOrWhiteSpace(url, nameof(url));
-        if (url.Length > 8192 || !Uri.TryCreate(url, UriKind.Absolute, out var uri)
-            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
-            || string.IsNullOrWhiteSpace(uri.Host) || !string.IsNullOrEmpty(uri.UserInfo))
+        if (!IsValidToolUrl(url))
         {
             throw new ArgumentException("A Fetch URL must be an HTTP(S) URL without credentials and at most 8192 characters.", nameof(url));
         }
     }
+
+    private static bool IsValidToolUrl(string url)
+        => url.Length <= 8192 && Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+            && !string.IsNullOrWhiteSpace(uri.Host) && string.IsNullOrEmpty(uri.UserInfo);
 }

@@ -1,5 +1,6 @@
 using System.ClientModel.Primitives;
 using System.Text;
+using System.Text.Json;
 using DeepSeek.Agents.AI;
 using DeepSeek.Anthropic;
 using DeepSeek.Chat;
@@ -40,6 +41,47 @@ public sealed class ApiCompatibilityIntegrationTests(DeepSeekIntegrationFixture 
         var page = await fixture.Client.FetchAsync("https://api-docs.deepseek.com/", RequestOptions());
         Assert.False(string.IsNullOrWhiteSpace(page.Value.Content));
         Assert.Equal(200, page.GetRawResponse().Status);
+    }
+
+    [LiveFact]
+    public async Task SearchImages_TextQuery_ReturnsImagesWithSourcePages()
+    {
+        var result = await fixture.Client.SearchImagesAsync(new ImageSearchRequest
+        {
+            Query = "大熊猫 吃竹子",
+            Count = 2,
+            NeedContent = true,
+        }, RequestOptions());
+
+        using var response = JsonDocument.Parse(result.GetRawResponse().Content);
+        Assert.Equal("text_to_image", response.RootElement.GetProperty("type").GetString());
+        var hits = response.RootElement.GetProperty("results");
+        Assert.NotEmpty(result.Value);
+        Assert.Equal(hits.GetArrayLength(), result.Value.Count);
+        Assert.All(result.Value, (item, index) =>
+        {
+            Assert.True(Uri.TryCreate(item.Url, UriKind.Absolute, out _));
+            Assert.Equal(hits[index].GetProperty("image").GetProperty("image_alt").GetString(), item.Image.ImageAlt);
+            Assert.Equal(hits[index].GetProperty("content").EnumerateArray().Select(part => part.GetProperty("type").GetString()),
+                item.Content.Select(part => part.Type));
+        });
+    }
+
+    [LiveFact]
+    public async Task SearchImages_InlineImageWithQuery_UsesImageSearchAndOmitsPageContent()
+    {
+        var logo = await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "logo.png"));
+        var result = await fixture.Client.SearchImagesAsync(new ImageSearchRequest
+        {
+            Image = new ImageSearchInput { Data = logo },
+            Query = "DeepSeek logo",
+            Count = 2,
+        }, RequestOptions());
+
+        using var response = JsonDocument.Parse(result.GetRawResponse().Content);
+        Assert.Equal("image_to_image", response.RootElement.GetProperty("type").GetString());
+        Assert.Equal(response.RootElement.GetProperty("results").GetArrayLength(), result.Value.Count);
+        Assert.All(result.Value, item => Assert.Empty(item.Content));
     }
 
     [LiveFact]
