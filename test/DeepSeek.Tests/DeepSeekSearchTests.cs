@@ -36,6 +36,8 @@ public sealed class DeepSeekSearchTests
         Assert.Equal("Bearer", handler.Request.Headers.Authorization!.Scheme);
         Assert.Equal("test-key", handler.Request.Headers.Authorization.Parameter);
         using var body = JsonDocument.Parse(handler.Body!);
+        Assert.False(body.RootElement.TryGetProperty("type", out _));
+        Assert.False(body.RootElement.TryGetProperty("image", out _));
         Assert.Equal(request.Query, body.RootElement.GetProperty("query").GetString());
         Assert.Equal(5, body.RootElement.GetProperty("count").GetInt32());
         Assert.Equal(request.OriginalQuestion, body.RootElement.GetProperty("ori_question").GetString());
@@ -117,6 +119,211 @@ public sealed class DeepSeekSearchTests
     {
         var handler = new RecordingHandler("{\"results\":[]}");
         await Assert.ThrowsAsync<ArgumentException>(() => CreateClient(handler).SearchAsync(new SearchRequest { Query = query }));
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SearchImages_TextQuery_ReturnsOrderedImageAndTextContent(bool synchronous)
+    {
+        var handler = new RecordingHandler("""
+            {"type":"text_to_image","results":[{
+                "image":{"originurl":"https://cdn.example.com/poster.png","image_alt":"活动海报",
+                    "url":"https://example.com/image/token","thumbnail_url":"https://example.com/image/thumb"},
+                "title":"发布活动","url":"https://example.com/posters","rerank_score":2.1,
+                "snippet":"活动预告","summary":"活动海报与日程","site_name":"示例","site_icon":null,
+                "date":"2026-12-25T10:00:00+08:00","authority":3,
+                "content":[{"type":"text","text":"发布活动"},
+                    {"type":"image","img_url":"https://cdn.example.com/inline.png","img_alt":"日程"},
+                    {"type":"text","text":"查看日程"}],
+                "future":"retained"
+            }]}
+            """);
+        var client = CreateClient(handler);
+        var request = new ImageSearchRequest
+        {
+            Query = "活动海报",
+            Count = 5,
+            OriginalQuestion = "活动海报是什么样的？",
+            Localization = "127.0.0.1",
+            NeedContent = true,
+        };
+        var response = synchronous ? client.SearchImages(request) : await client.SearchImagesAsync(request);
+
+        Assert.Equal(HttpMethod.Post, handler.Request!.Method);
+        Assert.Equal("/v1/tools/search", handler.Request.RequestUri!.AbsolutePath);
+        Assert.Equal("Bearer", handler.Request.Headers.Authorization!.Scheme);
+        Assert.Equal("test-key", handler.Request.Headers.Authorization.Parameter);
+        using var body = JsonDocument.Parse(handler.Body!);
+        Assert.Equal("text_to_image", body.RootElement.GetProperty("type").GetString());
+        Assert.Equal(request.Query, body.RootElement.GetProperty("query").GetString());
+        Assert.Equal(5, body.RootElement.GetProperty("count").GetInt32());
+        Assert.Equal(request.OriginalQuestion, body.RootElement.GetProperty("ori_question").GetString());
+        Assert.Equal(request.Localization, body.RootElement.GetProperty("localization").GetString());
+        Assert.True(body.RootElement.GetProperty("need_content").GetBoolean());
+        Assert.False(body.RootElement.TryGetProperty("image", out _));
+
+        var result = Assert.Single(response.Value);
+        Assert.Equal("https://cdn.example.com/poster.png", result.Image.OriginalUrl);
+        Assert.Equal("活动海报", result.Image.ImageAlt);
+        Assert.Equal("https://example.com/image/token", result.Image.Url);
+        Assert.Equal("https://example.com/image/thumb", result.Image.ThumbnailUrl);
+        Assert.Equal(2.1, result.RerankScore);
+        Assert.Equal("发布活动", result.Title);
+        Assert.Equal("https://example.com/posters", result.Url);
+        Assert.Equal("活动预告", result.Snippet);
+        Assert.Equal("活动海报与日程", result.Summary);
+        Assert.Equal("示例", result.SiteName);
+        Assert.Null(result.SiteIcon);
+        Assert.Equal(new DateTimeOffset(2026, 12, 25, 10, 0, 0, TimeSpan.FromHours(8)), result.Date);
+        Assert.Equal(3, result.Authority);
+        Assert.Collection(result.Content,
+            part =>
+            {
+                Assert.Equal("text", part.Type);
+                Assert.Equal("发布活动", part.Text);
+            },
+            part =>
+            {
+                Assert.Equal("image", part.Type);
+                Assert.Equal("https://cdn.example.com/inline.png", part.ImageUrl);
+                Assert.Equal("日程", part.ImageAlt);
+            },
+            part => Assert.Equal("查看日程", part.Text));
+        Assert.Contains("\"future\":\"retained\"", response.GetRawResponse().Content.ToString());
+    }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("同风格海报", false)]
+    public async Task SearchImages_ImageUrlAndRegion_SendsOptionalQueryAndNormalizedCoordinates(string? query, bool synchronous)
+    {
+        var handler = new RecordingHandler("""{"type":"image_to_image","results":[]}""");
+        var client = CreateClient(handler);
+        var request = new ImageSearchRequest
+        {
+            Query = query,
+            Image = new ImageSearchInput
+            {
+                Url = "https://example.com/query.png",
+                Region = new ImageSearchRegion { XMin = 0.15, YMax = 0.9 },
+            },
+        };
+        var response = synchronous ? client.SearchImages(request) : await client.SearchImagesAsync(request);
+
+        Assert.Empty(response.Value);
+        using var body = JsonDocument.Parse(handler.Body!);
+        Assert.Equal("image_to_image", body.RootElement.GetProperty("type").GetString());
+        var hasQuery = body.RootElement.TryGetProperty("query", out var queryValue);
+        Assert.Equal(query is not null, hasQuery);
+        if (hasQuery)
+        {
+            Assert.Equal(query, queryValue.GetString());
+        }
+        var image = body.RootElement.GetProperty("image");
+        Assert.Equal(request.Image.Url, image.GetProperty("url").GetString());
+        Assert.False(image.TryGetProperty("base64", out _));
+        var region = image.GetProperty("region");
+        Assert.Equal(0.15, region.GetProperty("x_min").GetDouble());
+        Assert.Equal(0, region.GetProperty("y_min").GetDouble());
+        Assert.Equal(1, region.GetProperty("x_max").GetDouble());
+        Assert.Equal(0.9, region.GetProperty("y_max").GetDouble());
+    }
+
+    [Fact]
+    public async Task SearchImages_ImageBytes_EncodesBase64AndAcceptsMissingImageLinks()
+    {
+        var handler = new RecordingHandler("""
+            {"type":"image_to_image","results":[{"image":{"image_alt":"","url":null,"thumbnail_url":null},
+                "title":"来源网页","content":[],"date":null,"authority":-1}]}
+            """);
+        var response = await CreateClient(handler).SearchImagesAsync(new ImageSearchRequest
+        {
+            Image = new ImageSearchInput { Data = [0xfb, 0xff] },
+        });
+
+        using var body = JsonDocument.Parse(handler.Body!);
+        Assert.Equal("image_to_image", body.RootElement.GetProperty("type").GetString());
+        var image = body.RootElement.GetProperty("image");
+        Assert.Equal("+/8=", image.GetProperty("base64").GetString());
+        Assert.False(image.TryGetProperty("url", out _));
+        Assert.False(image.TryGetProperty("region", out _));
+        var result = Assert.Single(response.Value);
+        Assert.Null(result.Image.OriginalUrl);
+        Assert.Null(result.Image.Url);
+        Assert.Null(result.Image.ThumbnailUrl);
+        Assert.Null(result.Date);
+        Assert.Empty(result.Content);
+        Assert.Equal(-1, result.Authority);
+    }
+
+    [Fact]
+    public async Task SearchImages_UnicodeLimit_AcceptsTenThousandCharactersAndRejectsMore()
+    {
+        var handler = new RecordingHandler("""{"type":"text_to_image","results":[]}""");
+        var client = CreateClient(handler);
+        var query = string.Concat(Enumerable.Repeat("\U0001F600", 10_000));
+        await client.SearchImagesAsync(new ImageSearchRequest { Query = query, OriginalQuestion = query });
+        await Assert.ThrowsAsync<ArgumentException>(() => client.SearchImagesAsync(new ImageSearchRequest { Query = query + "x" }));
+        await Assert.ThrowsAsync<ArgumentException>(() => client.SearchImagesAsync(new ImageSearchRequest { Query = "ok", OriginalQuestion = query + "x" }));
+        Assert.Equal(1, handler.Calls);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(" \t")]
+    public async Task SearchImages_MissingTextQuery_IsRejectedBeforeSending(string? query)
+    {
+        var handler = new RecordingHandler("{}");
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateClient(handler).SearchImagesAsync(new ImageSearchRequest { Query = query }));
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("https://example.com/query.png", true)]
+    [InlineData("https://user:password@example.com/query.png", false)]
+    [InlineData("/relative.png", false)]
+    public async Task SearchImages_InvalidImageSource_IsRejectedBeforeSending(string? url, bool includeData)
+    {
+        var handler = new RecordingHandler("{}");
+        var request = new ImageSearchRequest
+        {
+            Image = new ImageSearchInput { Url = url, Data = includeData ? [0x01] : null },
+        };
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateClient(handler).SearchImagesAsync(request));
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(32 * 1024 * 1024 + 1)]
+    public async Task SearchImages_InvalidImageSize_IsRejectedBeforeSending(int size)
+    {
+        var handler = new RecordingHandler("{}");
+        var request = new ImageSearchRequest { Image = new ImageSearchInput { Data = new byte[size] } };
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateClient(handler).SearchImagesAsync(request));
+        Assert.Equal(0, handler.Calls);
+    }
+
+    [Theory]
+    [InlineData(-0.01, 1)]
+    [InlineData(0, 1.01)]
+    [InlineData(0.5, 0.5)]
+    [InlineData(double.NaN, 1)]
+    public async Task SearchImages_InvalidRegion_IsRejectedBeforeSending(double xMin, double xMax)
+    {
+        var handler = new RecordingHandler("{}");
+        var request = new ImageSearchRequest
+        {
+            Image = new ImageSearchInput
+            {
+                Url = "https://example.com/query.png",
+                Region = new ImageSearchRegion { XMin = xMin, XMax = xMax },
+            },
+        };
+        await Assert.ThrowsAsync<ArgumentException>(() => CreateClient(handler).SearchImagesAsync(request));
         Assert.Equal(0, handler.Calls);
     }
 

@@ -60,7 +60,7 @@ public class ChatIntegrationTests : IClassFixture<DeepSeekIntegrationFixture>
         var response = await _fixture.ChatClient.CompleteChatAsync(
             new ChatCompletionRequest
             {
-                Messages = [new DeepSeekChatMessage { Role = "user", Content = "Reply with exactly: openai-basic-ok" }],
+                Messages = [new DeepSeekChatMessage { Role = "user", Content = "Return this exact single-line text with no additional characters or line breaks: openai-basic-ok" }],
                 Thinking = ThinkingMode.Disabled,
                 Temperature = 0,
                 MaxTokens = 32,
@@ -415,7 +415,11 @@ public class ChatIntegrationTests : IClassFixture<DeepSeekIntegrationFixture>
         var question = new AnthropicMessageModel
         {
             Role = "user",
-            Content = [new AnthropicContentBlock { Type = "text", Text = "Call lookup_weather for Hangzhou." }],
+            Content = [new AnthropicContentBlock
+            {
+                Type = "text",
+                Text = "Call lookup_weather for the Zhejiang city among Suzhou, Hangzhou and Chengdu. Return only the exact tool result, without the city name or explanation.",
+            }],
         };
         var thinking = new AnthropicThinkingConfig { Type = "enabled" };
         var effort = new AnthropicOutputConfig { Effort = "low" };

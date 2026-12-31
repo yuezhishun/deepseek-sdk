@@ -5,10 +5,10 @@ Adapter package for using the DeepSeek typed client with `Microsoft.Extensions.A
 ## Install
 
 ```bash
-dotnet add package DeepSeek.Agents.AI --version 1.1.0
+dotnet add package DeepSeek.Agents.AI --version 2.0.0
 ```
 
-This package depends on `DeepSeek.Core 1.1.0`.
+This package requires .NET 10 or later and depends on `DeepSeek.Core 2.0.0`.
 
 Model identifiers are supplied by the caller as strings. Neither this adapter nor `DeepSeek.Core` publishes a fixed model enum or constants, so model name changes do not require a package upgrade.
 
@@ -16,18 +16,16 @@ Model identifiers are supplied by the caller as strings. Neither this adapter no
 
 ## Compatibility
 
-Release 1.0.8 passed 199 adapter tests and 34 live integration tests on November 11, 2026 with .NET 11 GA (SDK 11.0.100, .NET and ASP.NET Core runtimes 11.0.0). The package targets `netstandard2.0`.
+Before upgrading to 2.0.0, retarget your application to `net10.0` or later. Applications that stay on .NET 8 can continue using the 1.1.0 adapter or use `DeepSeek.Core` directly.
 
 The adapter is built and tested against:
 
-- `Microsoft.Agents.AI 1.28.0`
-- `Microsoft.Extensions.AI 10.11.0`
+- `Microsoft.Agents.AI 1.29.0`
+- `Microsoft.Extensions.AI 11.0.1`
 
-The 1.0.8 release uses the stable Microsoft AI dependencies verified on November 8, 2026, plus Microsoft.Bcl.AsyncInterfaces 10.0.13.
+[Microsoft Agent Framework on NuGet](https://www.nuget.org/packages/Microsoft.Agents.AI/1.29.0) · [Microsoft.Extensions.AI on NuGet](https://www.nuget.org/packages/Microsoft.Extensions.AI/11.0.1)
 
-[Microsoft Agent Framework on NuGet](https://www.nuget.org/packages/Microsoft.Agents.AI/1.28.0) · [Microsoft.Extensions.AI on NuGet](https://www.nuget.org/packages/Microsoft.Extensions.AI/10.11.0)
-
-AGUI hosting is optional. The repository samples and integration tests use `Microsoft.Agents.AI.Hosting.AGUI.AspNetCore 1.28.0-preview.261106.1` and target .NET 10. The AGUI console sample uses `Microsoft.Agents.AI.AGUI 1.13.0-preview.260703.1`.
+AGUI hosting is optional. The repository samples and integration tests use `Microsoft.Agents.AI.Hosting.AGUI.AspNetCore 1.29.0-preview.261207.1` and target .NET 10. The AGUI console sample uses `Microsoft.Agents.AI.AGUI 1.13.0-preview.260703.1`.
 
 ## Usage
 
@@ -97,6 +95,11 @@ Use text format for the Chat and Responses extensions. Responses also requires s
 Streamed text remains provisional until the terminal update. On `is_refusal`, discard the provisional text and use the supplied `refusal` explanation when present. Generation errors raise `InvalidDataException` with the native response in `Data["RawRepresentation"]`. A refusal bypasses JSON validation. `UsageDetails.AdditionalCounts` exposes `tool_search`, `tool_fetch`, `tool_image_search`, and `safety_tokens` when reported. Safety tokens are already included in output totals. [Content safety](https://api-docs.deepseek.com/zh-cn/guides/safety/)
 
 ## Changelog
+
+### 2.0.0
+
+- Raised the minimum target to .NET 10 for Microsoft Agent Framework 1.29.0 and Microsoft.Extensions.AI 11.0.1.
+- Updated the Core dependency to 2.0.0, which includes standalone typed image search.
 
 ### 1.1.0
 

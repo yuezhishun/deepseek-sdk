@@ -127,8 +127,9 @@ jobs:
                 throw "The packaged README for $id must show version $version."
               }
 
+              $framework = if ($id -ceq 'DeepSeek.Core') { 'netstandard2.0' } else { 'net10.0' }
               [IO.Compression.ZipFileExtensions]::ExtractToFile(
-                $archive.GetEntry("lib/netstandard2.0/$id.dll"), $assembly.FullName, $true)
+                $archive.GetEntry("lib/$framework/$id.dll"), $assembly.FullName, $true)
               $compiled = [Reflection.AssemblyName]::GetAssemblyName($assembly.FullName)
               $fileVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($assembly.FullName).FileVersion
               if ($compiled.Name -cne $id -or $compiled.Version.ToString() -cne "$version.0" -or

@@ -1,6 +1,6 @@
 # deepseek-sdk
 
-当前 SDK 版本为 **1.1.0**。Microsoft Agent Framework 主包使用 **1.28.0**。
+当前 SDK 版本为 **2.0.0**。Microsoft Agent Framework 主包使用 **1.29.0**。
 
 `deepseek-sdk` 是一个适用于 DeepSeek 的 .NET SDK，包含两个主要库：
 
@@ -13,6 +13,11 @@
 `DeepSeek.Decisions` 提供 Jev 与 Decisions 接口，开发和发布迁至独立仓库。[Decisions SDK](https://github.com/yuezhishun/decisions-sdk)
 
 ## 变更日志
+
+### 2.0.0
+
+- Core 新增强类型以文搜图和以图搜图，保留原有文本搜索接口与 .NET 8 支持。
+- **破坏性变更**。Agents 最低要求 .NET 10，升级前请将应用目标框架改为 `net10.0` 或更高版本。适配层采用 Microsoft Agent Framework 1.29.0 和 Microsoft.Extensions.AI 11.0.1。
 
 ### 1.1.0
 
@@ -65,8 +70,8 @@
 ## 安装
 
 ```bash
-dotnet add package DeepSeek.Core --version 1.1.0
-dotnet add package DeepSeek.Agents.AI --version 1.1.0
+dotnet add package DeepSeek.Core --version 2.0.0
+dotnet add package DeepSeek.Agents.AI --version 2.0.0
 ```
 
 核心 NuGet 包名为 `DeepSeek.Core`，公共命名空间仍保持为 `DeepSeek` 与 `DeepSeek.*`。
@@ -91,17 +96,30 @@ var files = client.GetFilesClient();
 var anthropicFiles = client.GetAnthropicFilesClient();
 ```
 
-搜索词与原问题限制为 1–128 个 Unicode 字符，`Count` 为 1–50；Fetch 接受不带凭据且长度不超过 8192 的 HTTP(S) URL。空搜索结果为合法空列表，调用方应先检查数量。
+文本搜索的搜索词与原问题限制为 1–128 个 Unicode 字符，`Count` 为 1–50。Fetch 接受不带凭据且长度不超过 8192 的 HTTP(S) URL。空搜索结果为合法空列表，调用方应先检查数量。
+
+通过 `SearchImages` / `SearchImagesAsync` 搜索图片。只提供 `Query` 时以文搜图，提供 `Image` 时以图搜图，可附加查询词和裁剪区域。图片搜索的查询词和原问题各限 10,000 个 Unicode 字符。`ImageSearchInput` 的 `Url` 与 `Data` 二选一，原始图片字节上限为 32 MiB。
+
+```csharp
+var posters = await client.SearchImagesAsync(new ImageSearchRequest { Query = "活动海报" });
+var similar = await client.SearchImagesAsync(new ImageSearchRequest
+{
+    Image = new ImageSearchInput { Url = "https://example.com/poster.png" },
+    NeedContent = true,
+});
+```
+
+结果中的 `Url` 指向来源网页，`Image.Url` 和 `Image.ThumbnailUrl` 是可能为空的临时图片链接。开启 `NeedContent` 后，`Content` 按网页顺序返回图文分段。
 
 两种 Files 客户端操作同一账号的文件；Anthropic 模式自动带 beta header，`After` / `Before` 映射为互斥的 `after_id` / `before_id`，不接受 `Order`、`Purpose` 或有效期选项。文件上限为 64 MiB，文件名上限为 512 UTF-8 字节；OpenAI 有效期为 3600–2592000 秒。原生响应仍通过 `GetRawResponse()` 获取。
 
-协议依据（2026-11-08 复核）：[Search](https://api-docs.deepseek.com/zh-cn/api/search/)、[Fetch](https://api-docs.deepseek.com/zh-cn/api/fetch/)、[Files](https://api-docs.deepseek.com/zh-cn/guides/files_api/)。
+协议依据见 [Search](https://api-docs.deepseek.com/zh-cn/api/search/)、[Fetch](https://api-docs.deepseek.com/zh-cn/api/fetch/)、[Files](https://api-docs.deepseek.com/zh-cn/guides/files_api/)。
 
 ### .NET 11 与验收命令
 
-Core 和 Agents 的 NuGet 包使用 `netstandard2.0`。1.0.8 于 2026-11-11 使用 .NET 11 正式版完成兼容验证，SDK 为 `11.0.100`，.NET / ASP.NET Core 运行时为 `11.0.0`。当时的 Release 全解决方案构建零警告、零错误，Core 95、Agents 199、Decisions 59、在线集成 34，共 387 项通过，失败和跳过均为 0。历史发布说明中的 RC3 为当时的验证记录。
+Core 的目标框架保持为 `netstandard2.0`，Agents 从 2.0.0 起使用 `net10.0`。仍在使用 .NET 8 的项目可以直接使用 Core 2.0.0，或继续使用 Agents 1.1.0。
 
-默认离线测试仍使用 .NET 8，集成测试使用 .NET 10。CI 安装正式版 SDK `11.0.100`，在默认测试之外增加完整的 .NET 11 测试与 TRX 输出；兼容性测试使用独立输出目录。安装 [.NET 11 正式版 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0) 后，可通过现有可选属性运行同一组测试：
+Core 单元测试默认使用 .NET 8，Agents 单元测试和集成测试默认使用 .NET 10。CI 安装正式版 SDK `11.0.100`，在默认测试之外增加完整的 .NET 11 测试与 TRX 输出；兼容性测试使用独立输出目录。安装 [.NET 11 正式版 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0) 后，可通过现有可选属性运行同一组测试：
 
 ```powershell
 dotnet --version # 本次验收：11.0.100
@@ -113,9 +131,9 @@ dotnet test DeepSeek.slnx -c Release -p:CompatibilityTargetFramework=net11.0 --a
 
 ### Microsoft AI 兼容版本
 
-`DeepSeek.Agents.AI` 基于并测试于 `Microsoft.Agents.AI 1.28.0` 和 `Microsoft.Extensions.AI 10.11.0`。
+`DeepSeek.Agents.AI` 基于并测试于 `Microsoft.Agents.AI 1.29.0` 和 `Microsoft.Extensions.AI 11.0.1`。
 
-AGUI 示例与 AGUI 集成测试使用 `Microsoft.Agents.AI.Hosting.AGUI.AspNetCore 1.28.0-preview.261106.1`，目标框架为 .NET 10。AGUI 包属于预览依赖；普通 Chat 和 Responses 适配器不要求安装该包。
+AGUI 示例与 AGUI 集成测试使用 `Microsoft.Agents.AI.Hosting.AGUI.AspNetCore 1.29.0-preview.261207.1`，目标框架为 .NET 10。AGUI 包属于预览依赖；普通 Chat 和 Responses 适配器不要求安装该包。
 
 ## 项目
 
