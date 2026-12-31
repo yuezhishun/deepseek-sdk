@@ -19,7 +19,7 @@
     <PackageId>DeepSeek.Core</PackageId>
     <AssemblyName>DeepSeek.Core</AssemblyName>
     <RootNamespace>DeepSeek</RootNamespace>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <OutputType>Library</OutputType>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <NoWarn>1701;1702;1591;1570;SCME0004</NoWarn>
@@ -38,6 +38,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="" />
     <None Include="README.md" Pack="true" PackagePath="" />
     <None Include="..\..\logo.png" Pack="true" PackagePath="" />
   </ItemGroup>

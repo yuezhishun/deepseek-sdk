@@ -2,6 +2,8 @@
 
 Typed .NET SDK for DeepSeek APIs, built on `System.ClientModel`.
 
+This package uses MIT + NO CLAUDE (MITNC-1.0). See the included `LICENSE` file for the terms and exclusions.
+
 ## Install
 
 ```bash

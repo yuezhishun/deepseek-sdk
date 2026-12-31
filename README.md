@@ -2,6 +2,8 @@
 
 The SDK version is **2.0.0**. The Microsoft AI adapter uses Microsoft Agent Framework **1.29.0**. [Simplified Chinese README](README_CN.md)
 
+This source tree uses [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Section 2 defines the excluded parties. Other licensees may use the SDK commercially under the license terms. The published [v2.0.0 release](https://github.com/yuezhishun/deepseek-sdk/blob/v2.0.0/LICENSE) retains its MIT license.
+
 `DeepSeek.Core` still targets `netstandard2.0` and supports .NET 8. Starting with 2.0.0, `DeepSeek.Agents.AI` requires .NET 10 or later. Retarget applications using the adapter before upgrading.
 
 `deepseek-sdk` is a .NET SDK for DeepSeek with two primary libraries:

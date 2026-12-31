@@ -113,6 +113,15 @@ jobs:
               if ($metadata.id -cne $id -or $metadata.version -cne $version -or $metadata.readme -cne 'README.md') {
                 throw "Unexpected package metadata in $path."
               }
+              if ($metadata.license.type -cne 'file' -or $metadata.license.InnerText -cne 'LICENSE') {
+                throw "$id must reference the packaged LICENSE file."
+              }
+              $licenseReader = [IO.StreamReader]::new($archive.GetEntry('LICENSE').Open())
+              try { $license = $licenseReader.ReadToEnd() }
+              finally { $licenseReader.Dispose() }
+              if ($license -cne (Get-Content -Raw LICENSE)) {
+                throw "The license in $path differs from the repository LICENSE."
+              }
               if ($id -cne 'DeepSeek.Core') {
                 $core = $metadata.dependencies.group.dependency | Where-Object id -CEQ 'DeepSeek.Core'
                 if ($core.version -cne $version) {

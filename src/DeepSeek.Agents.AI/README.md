@@ -2,6 +2,8 @@
 
 Adapter package for using the DeepSeek typed client with `Microsoft.Extensions.AI` and `Microsoft.Agents.AI`.
 
+This package uses MIT + NO CLAUDE (MITNC-1.0). See the included `LICENSE` file for the terms and exclusions.
+
 ## Install
 
 ```bash

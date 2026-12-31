@@ -2,6 +2,8 @@
 
 当前 SDK 版本为 **2.0.0**。Microsoft Agent Framework 主包使用 **1.29.0**。
 
+当前源码采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。第 2 条列出了被排除的主体，其他获许可者可按条款商用。已发布的 [v2.0.0](https://github.com/yuezhishun/deepseek-sdk/blob/v2.0.0/LICENSE) 仍采用 MIT 许可。
+
 `deepseek-sdk` 是一个适用于 DeepSeek 的 .NET SDK，包含两个主要库：
 
 - `src/DeepSeek.Core`：基于 `System.ClientModel` 与 HTTP pipeline 构建，可获得一致的请求处理模型、对日志、重试、诊断等横切能力更好的控制，也更适合构建可扩展的强类型 SDK 客户端
