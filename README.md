@@ -1,6 +1,6 @@
 # deepseek-sdk
 
-The SDK version is **2.0.0**. The Microsoft AI adapter uses Microsoft Agent Framework **1.29.0**. [Simplified Chinese README](README_CN.md)
+The SDK version is **2.0.1**. The Microsoft AI adapter uses Microsoft Agent Framework **1.29.0**. [Simplified Chinese README](README_CN.md)
 
 This source tree uses [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Section 2 defines the excluded parties. Other licensees may use the SDK commercially under the license terms. The published [v2.0.0 release](https://github.com/yuezhishun/deepseek-sdk/blob/v2.0.0/LICENSE) retains its MIT license.
 
@@ -27,7 +27,7 @@ This source tree uses [MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Section 2 defines 
 | FIM completion (Beta) | `GetCompletionsClient(model)` | 1.0.8 |
 | Models and Balance | `GetModelsClient()` and `GetBalanceClient()` | 1.0.8 |
 | Search and Fetch | `Search[Async]` and `Fetch[Async]` | 1.0.8 |
-| [Text-to-image and image-to-image search](src/DeepSeek.Core/README.md#200) | `SearchImages[Async]` | 2.0.0 |
+| [Text-to-image and image-to-image search](src/DeepSeek.Core/README.md#201) | `SearchImages[Async]` | 2.0.0 |
 | File upload, list, retrieve, and delete | `GetFilesClient()` and `GetAnthropicFilesClient()` | 1.0.8 |
 | Parsed file uploads and references across chat protocols | Files upload purposes and protocol-specific document content | 1.1.0 |
 | Web, deep, and image search, URL reading, safety, and titles | Chat, Responses, and Messages request options | 1.1.0 |
@@ -38,7 +38,7 @@ Use `deepseek-flash` for the new conversation extensions and file inputs. Standa
 
 ### Use the conversation extensions
 
-Install DeepSeek.Agents.AI 2.0.0 to run this example. The three native clients expose the same opt-in features through their typed requests. [Core API examples](src/DeepSeek.Core/README.md#110) · [Microsoft AI options and multi-turn example](src/DeepSeek.Agents.AI/README.md#application-extensions)
+Install DeepSeek.Agents.AI 2.0.1 to run this example. The three native clients expose the same opt-in features through their typed requests. [Core API examples](src/DeepSeek.Core/README.md#110) · [Microsoft AI options and multi-turn example](src/DeepSeek.Agents.AI/README.md#application-extensions)
 
 ```csharp
 using DeepSeek;
@@ -60,10 +60,11 @@ Console.WriteLine(answer.Text);
 
 ## Changelog
 
-### 2.0.0
+### 2.0.1
 
-- Added typed image search to Core. Existing `Search` and `SearchAsync` calls are unchanged.
-- **Breaking change** for Agents users. The adapter now targets `net10.0` and uses Microsoft Agent Framework 1.29.0 and Microsoft.Extensions.AI 11.0.1.
+- Both packages now include the [MITNC-1.0 license](LICENSE). The public API is unchanged from 2.0.0.
+- Core supports typed text-to-image and image-to-image search with `SearchImages` and `SearchImagesAsync`. Supply a query, an image URL or image bytes. You can crop the input and request ordered text and image parts. Existing `Search` and `SearchAsync` calls are unchanged.
+- **Upgrading from 1.x** requires .NET 10 or later for Agents. The adapter uses Microsoft Agent Framework 1.29.0 and Microsoft.Extensions.AI 11.0.1.
 
 ### 1.1.0
 
@@ -115,8 +116,8 @@ Console.WriteLine(answer.Text);
 ## Installation
 
 ```bash
-dotnet add package DeepSeek.Core --version 2.0.0
-dotnet add package DeepSeek.Agents.AI --version 2.0.0
+dotnet add package DeepSeek.Core --version 2.0.1
+dotnet add package DeepSeek.Agents.AI --version 2.0.1
 ```
 
 The core NuGet package is named `DeepSeek.Core`, while the public namespaces remain `DeepSeek` and `DeepSeek.*`.

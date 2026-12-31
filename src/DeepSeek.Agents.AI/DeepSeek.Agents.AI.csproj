@@ -7,16 +7,16 @@
     <Authors>Yue Zhishun</Authors>
     <Company>Yue Zhishun</Company>
     <Description>Agent Framework and Microsoft.Extensions.AI adapter for the DeepSeek typed client.</Description>
-    <PackageReleaseNotes>2.0.0 requires .NET 10 or later and uses Microsoft Agent Framework 1.29.0, Microsoft.Extensions.AI 11.0.1 and DeepSeek.Core 2.0.0.</PackageReleaseNotes>
+    <PackageReleaseNotes>2.0.1 adopts MIT + NO CLAUDE (MITNC-1.0) and depends on DeepSeek.Core 2.0.1 for typed text-to-image and image-to-image search. Requires .NET 10 or later and uses Microsoft Agent Framework 1.29.0 and Microsoft.Extensions.AI 11.0.1.</PackageReleaseNotes>
     <PackageProjectUrl>https://github.com/yuezhishun/deepseek-sdk</PackageProjectUrl>
     <RepositoryUrl>https://github.com/yuezhishun/deepseek-sdk</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>LLM,AI,DeepSeek,Microsoft.Extensions.AI,Microsoft.Agents.AI,.NET10</PackageTags>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <FileVersion>2.0.0.0</FileVersion>
+    <AssemblyVersion>2.0.1.0</AssemblyVersion>
+    <FileVersion>2.0.1.0</FileVersion>
     <PackageIcon>logo.png</PackageIcon>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <PackageId>DeepSeek.Agents.AI</PackageId>
     <AssemblyName>DeepSeek.Agents.AI</AssemblyName>
     <RootNamespace>DeepSeek.Agents.AI</RootNamespace>

@@ -6,16 +6,16 @@
     <LangVersion>latest</LangVersion>
     <Authors>Yue Zhishun</Authors>
     <Description>Typed DeepSeek SDK for .NET built on System.ClientModel.</Description>
-    <PackageReleaseNotes>2.0.0 adds typed text-to-image and image-to-image search, preserving text search and .NET Standard 2.0 support.</PackageReleaseNotes>
+    <PackageReleaseNotes>2.0.1 adopts MIT + NO CLAUDE (MITNC-1.0). SearchImages and SearchImagesAsync support text-to-image and image-to-image search with URL or image bytes, optional cropping, and ordered page content. Text search and .NET Standard 2.0 support are unchanged.</PackageReleaseNotes>
     <PackageProjectUrl>https://github.com/yuezhishun/deepseek-sdk</PackageProjectUrl>
     <RepositoryUrl>https://github.com/yuezhishun/deepseek-sdk</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>LLM,AI,DeepSeek,System.ClientModel,API,SDK,Chat,Completions,.NETStandard</PackageTags>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <FileVersion>2.0.0.0</FileVersion>
+    <AssemblyVersion>2.0.1.0</AssemblyVersion>
+    <FileVersion>2.0.1.0</FileVersion>
     <PackageIcon>logo.png</PackageIcon>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <PackageId>DeepSeek.Core</PackageId>
     <AssemblyName>DeepSeek.Core</AssemblyName>
     <RootNamespace>DeepSeek</RootNamespace>
